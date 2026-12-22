@@ -10,43 +10,52 @@
 </head>
 <body>
   <header class="topbar no-print">
-    <div class="topbar-left">
-      <div class="brand">
-        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 18L10 6l4 8 3-5 3 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="10" cy="6" r="2.2" fill="#22d3ee"/>
-          <circle cx="17" cy="9" r="2.2" fill="#22c55e"/>
-        </svg>
-        <span class="brand-name">OpenFiber</span>
-        <span class="badge badge-accent" id="workflow-badge" title="Status Workflow Approval">DRAFT</span>
+    <div class="topbar-row topbar-primary">
+      <div class="topbar-group">
+        <button id="btn-toggle-left" class="btn btn-sm btn-ghost drawer-toggle" type="button" title="Tampilkan/Sembunyikan Alat Desain" aria-label="Toggle Panel Alat">☰ Alat</button>
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 18L10 6l4 8 3-5 3 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="6" r="2.2" fill="#22d3ee"/>
+            <circle cx="17" cy="9" r="2.2" fill="#22c55e"/>
+          </svg>
+          <span class="brand-name">OpenFiber</span>
+          <span class="badge badge-accent" id="workflow-badge" title="Status Workflow Approval">DRAFT</span>
+        </div>
+
+        <div class="project-picker">
+          <label class="sr-only" for="project-select">Pilih Proyek</label>
+          <select id="project-select" class="select-compact" title="Pilih Proyek atau Tambah Lokasi Baru"></select>
+          <button id="btn-new-project" class="btn btn-sm btn-accent" type="button" title="Buat proyek & lokasi baru">+ Lokasi Baru</button>
+          <button id="btn-reset-demo" class="btn btn-sm btn-ghost" type="button" title="Reset proyek contoh Kemang">Reset</button>
+        </div>
+
+        <div class="history-controls">
+          <button id="btn-undo" class="btn btn-sm btn-ghost" type="button" title="Undo (Cmd/Ctrl+Z)" disabled>↶</button>
+          <button id="btn-redo" class="btn btn-sm btn-ghost" type="button" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷</button>
+        </div>
       </div>
 
-      <div class="project-picker">
-        <label class="sr-only" for="project-select">Pilih Proyek</label>
-        <select id="project-select" class="select-compact" title="Pilih Proyek"></select>
-        <button id="btn-new-project" class="btn btn-sm" type="button" title="Buat proyek baru">+ Baru</button>
-        <button id="btn-reset-demo" class="btn btn-sm btn-ghost" type="button" title="Reset proyek contoh Kemang">Reset</button>
-      </div>
-
-      <div class="history-controls">
-        <button id="btn-undo" class="btn btn-sm btn-ghost" type="button" title="Undo (Cmd/Ctrl+Z)" disabled>↶</button>
-        <button id="btn-redo" class="btn btn-sm btn-ghost" type="button" title="Redo (Cmd/Ctrl+Shift+Z)" disabled>↷</button>
+      <div class="topbar-group topbar-meta">
+        <span id="save-status" class="save-status" aria-live="polite">Tersimpan</span>
+        <button id="btn-suite-team" class="btn btn-sm btn-user" type="button" title="Fase 2: Akun Tim, Approval Workflow & Histori">👤 drafter</button>
+        <button id="btn-theme-toggle" class="btn btn-sm btn-ghost" type="button" title="Ganti Tema Gelap/Terang" aria-label="Ganti Tema">☀/☾</button>
+        <button id="btn-toggle-right" class="btn btn-sm btn-ghost drawer-toggle" type="button" title="Tampilkan/Sembunyikan Panel Properti" aria-label="Toggle Panel Kanan">◧ Panel</button>
       </div>
     </div>
 
-    <div class="topbar-right">
-      <span id="save-status" class="save-status" aria-live="polite">Tersimpan</span>
+    <nav class="topbar-row topbar-actions" aria-label="Modul Engineering">
       <button id="btn-suite-auto" class="btn btn-sm" type="button" title="Fase 4: Auto-Design FTTH & ROI">Auto-Design</button>
       <button id="btn-suite-noc" class="btn btn-sm" type="button" title="Fase 5: NOC Monitoring & Cek Coverage Sales">NOC &amp; Sales</button>
       <button id="btn-suite-field" class="btn btn-sm" type="button" title="Fase 3: Mode Lapangan GPS, Antrean Offline & QR">Lapangan</button>
       <button id="btn-suite-rf" class="btn btn-sm" type="button" title="Fase 6: Coax HFC RF & Beban Tiang / Sag">RF &amp; Tiang</button>
-      <button id="btn-quick-trace" class="btn btn-sm btn-accent" type="button">Trace</button>
-      <button id="btn-print-modal" class="btn btn-sm" type="button" title="Cetak Gambar Kerja PDF">PDF</button>
-      <button id="btn-export-modal" class="btn btn-sm" type="button">QGIS</button>
-      <button id="btn-suite-team" class="btn btn-sm btn-user" type="button" title="Fase 2: Akun Tim, Approval Workflow & Histori">👤 drafter</button>
-      <button id="btn-theme-toggle" class="btn btn-sm btn-ghost" type="button" title="Ganti Tema Gelap/Terang" aria-label="Ganti Tema">☀/☾</button>
-    </div>
+      <button id="btn-quick-trace" class="btn btn-sm btn-accent" type="button">Trace Optik</button>
+      <button id="btn-print-modal" class="btn btn-sm" type="button" title="Cetak Gambar Kerja PDF">Cetak PDF</button>
+      <button id="btn-export-modal" class="btn btn-sm" type="button">Ekspor / QGIS</button>
+    </nav>
   </header>
+
+  <div id="drawer-backdrop" class="drawer-backdrop no-print" hidden></div>
 
   <main class="workspace no-print">
     <!-- Left CAD/GIS Tool Rail -->

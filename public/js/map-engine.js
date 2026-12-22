@@ -88,7 +88,27 @@ export class FtthMapEngine {
     this._routingBusy = false;
 
     this._tileCache = new Map();
+    this._rafFull = null;
+    this._rafVec = null;
+    this._lastGridSize = '';
     this._bindEvents();
+  }
+
+  // 60fps requestAnimationFrame schedulers to prevent jank/lag during pan, zoom, drag, or hover
+  scheduleRender() {
+    if (this._rafFull) return;
+    this._rafFull = requestAnimationFrame(() => {
+      this._rafFull = null;
+      this.render();
+    });
+  }
+
+  scheduleVectorRender() {
+    if (this._rafVec || this._rafFull) return;
+    this._rafVec = requestAnimationFrame(() => {
+      this._rafVec = null;
+      this.renderVectors();
+    });
   }
 
   setProject(project, { fit = false } = {}) {
@@ -188,7 +208,7 @@ export class FtthMapEngine {
     } else {
       this.zoom = nextZoom;
     }
-    this.render();
+    this.scheduleRender();
   }
 
   fitBounds() {
@@ -347,7 +367,7 @@ export class FtthMapEngine {
         const top = ty * tileSize - screenCy + rect.height / 2;
         img.style.width = `${Math.ceil(tileSize) + 1}px`;
         img.style.height = `${Math.ceil(tileSize) + 1}px`;
-        img.style.transform = `translate(${Math.floor(left)}px, ${Math.floor(top)}px)`;
+        img.style.transform = `translate3d(${Math.floor(left)}px, ${Math.floor(top)}px, 0)`;
       }
     }
 
@@ -361,11 +381,15 @@ export class FtthMapEngine {
 
   renderCadGrid() {
     const rect = this.viewport.getBoundingClientRect();
+    const sig = `${Math.round(rect.width)}x${Math.round(rect.height)}:${this.basemap}`;
+    if (sig === this._lastGridSize) return; // Skip redundant DOM rebuilds during smooth pan/zoom
+    this._lastGridSize = sig;
+
     const g = this.gridLayer;
     g.innerHTML = '';
     if (rect.width === 0 || rect.height === 0) return;
+    if (this.basemap !== 'cad') return; // Only draw CAD grid in CAD mode for maximum pan/zoom FPS
 
-    const opacity = this.basemap === 'cad' ? 1 : 0.3;
     const step = 48;
     const pathMinor = [];
     const pathMajor = [];
@@ -378,8 +402,8 @@ export class FtthMapEngine {
     }
 
     g.append(
-      svgEl('path', { d: pathMinor.join(' '), stroke: 'var(--grid-minor)', 'stroke-width': 1, opacity }),
-      svgEl('path', { d: pathMajor.join(' '), stroke: 'var(--grid-major)', 'stroke-width': 1, opacity }),
+      svgEl('path', { d: pathMinor.join(' '), stroke: 'var(--grid-minor)', 'stroke-width': 1 }),
+      svgEl('path', { d: pathMajor.join(' '), stroke: 'var(--grid-major)', 'stroke-width': 1 }),
     );
   }
 
@@ -768,7 +792,7 @@ export class FtthMapEngine {
         if (index === 0) cable.fromNodeId = snap?.id || null;
         if (index === cable.coords.length - 1) cable.toNodeId = snap?.id || null;
         this.dragVertex.moved = true;
-        this.renderVectors();
+        this.scheduleVectorRender();
         return;
       }
 
@@ -778,7 +802,7 @@ export class FtthMapEngine {
           this.dragNode.moved = true;
           this.cb.onMoveNodeLive?.(this.dragNode.node.id, this.dragNode.origCoord, coord);
           this.dragNode.origCoord = coord;
-          this.renderVectors();
+          this.scheduleVectorRender();
         }
         return;
       }
@@ -789,15 +813,15 @@ export class FtthMapEngine {
         if (Math.hypot(dx, dy) > 2) this.panStart.moved = true;
         const [wx, wy] = this.lngLatToWorld(this.panStart.center);
         this.center = this.worldToLngLat([wx - dx, wy - dy]);
-        this.render();
+        this.scheduleRender();
         return;
       }
 
       if (this.tool.startsWith('cable:')) {
         this.snapNode = this.findSnapNode(px, py);
-        this.renderVectors();
+        this.scheduleVectorRender();
       } else if (this.tool === 'measure' && this.measureCoords.length > 0) {
-        this.renderVectors();
+        this.scheduleVectorRender();
       }
     });
 

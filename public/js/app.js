@@ -162,7 +162,15 @@ const map = new FtthMapEngine({
     onSelect: (sel) => {
       state.selection = sel;
       map.setSelection(sel);
-      if (sel) switchTab('inspector');
+      if (sel) {
+        switchTab('inspector');
+        if (window.innerWidth <= 1024) {
+          document.querySelector('.sidebar-right')?.classList.add('drawer-open');
+          document.querySelector('.sidebar-left')?.classList.remove('drawer-open');
+          const bd = document.getElementById('drawer-backdrop');
+          if (bd) bd.hidden = false;
+        }
+      }
       renderInspector();
     },
     onRouteSegment: routeAlongStreet,
@@ -333,9 +341,9 @@ async function init() {
 async function loadProjectList() {
   const { projects } = await api('/api/projects');
   state.projects = projects;
-  el.projectSelect.innerHTML = projects
-    .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`)
-    .join('');
+  el.projectSelect.innerHTML =
+    projects.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') +
+    '<option value="__NEW__">+ Buat Proyek / Lokasi Baru...</option>';
 }
 
 async function loadProject(projectId) {
@@ -1030,8 +1038,48 @@ function updateLayerCounts() {
 }
 
 function bindStaticControls() {
+  // Responsive Drawer & Sidebar Toggles (zero map squeezing on split-screen / tablet / mobile)
+  const workspaceEl = document.querySelector('.workspace');
+  const leftPanel = document.querySelector('.sidebar-left');
+  const rightPanel = document.querySelector('.sidebar-right');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const isCompactViewport = () => window.innerWidth <= 1024;
+
+  const closeDrawers = () => {
+    leftPanel.classList.remove('drawer-open');
+    rightPanel.classList.remove('drawer-open');
+    backdrop.hidden = true;
+  };
+
+  document.getElementById('btn-toggle-left').addEventListener('click', () => {
+    if (isCompactViewport()) {
+      const open = leftPanel.classList.toggle('drawer-open');
+      rightPanel.classList.remove('drawer-open');
+      backdrop.hidden = !open;
+    } else {
+      workspaceEl.classList.toggle('hide-left');
+      setTimeout(() => map.scheduleRender(), 190);
+    }
+  });
+
+  document.getElementById('btn-toggle-right').addEventListener('click', () => {
+    if (isCompactViewport()) {
+      const open = rightPanel.classList.toggle('drawer-open');
+      leftPanel.classList.remove('drawer-open');
+      backdrop.hidden = !open;
+    } else {
+      workspaceEl.classList.toggle('hide-right');
+      setTimeout(() => map.scheduleRender(), 190);
+    }
+  });
+
+  backdrop.addEventListener('click', closeDrawers);
+
   document.querySelectorAll('.tool-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
+    btn.addEventListener('click', () => {
+      setActiveTool(btn.dataset.tool);
+      if (isCompactViewport()) closeDrawers();
+    });
   });
 
   document.getElementById('toggle-autoroute').addEventListener('change', (e) => {
@@ -1054,7 +1102,14 @@ function bindStaticControls() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  el.projectSelect.addEventListener('change', () => loadProject(el.projectSelect.value));
+  el.projectSelect.addEventListener('change', () => {
+    if (el.projectSelect.value === '__NEW__') {
+      if (state.project) el.projectSelect.value = state.project.id;
+      el.newProjDialog.showModal();
+      return;
+    }
+    loadProject(el.projectSelect.value);
+  });
 
   // Enterprise Suite Modals (Phases 2-6)
   el.btnSuiteTeam.addEventListener('click', () => {
@@ -1159,6 +1214,12 @@ function bindStaticControls() {
   });
   document.getElementById('btn-quick-trace').addEventListener('click', async () => {
     switchTab('trace');
+    if (window.innerWidth <= 1024) {
+      document.querySelector('.sidebar-right')?.classList.add('drawer-open');
+      document.querySelector('.sidebar-left')?.classList.remove('drawer-open');
+      const bd = document.getElementById('drawer-backdrop');
+      if (bd) bd.hidden = false;
+    }
     await refreshAnalytics();
     if (state.circuits.length > 0 && state.selectedCircuitIdx < 0) {
       state.selectedCircuitIdx = 0;
