@@ -1,9 +1,10 @@
 // OpenFiber Designer Service Worker — Offline-First App Shell for Field Survey Mode
 
-const CACHE_NAME = 'openfiber-shell-v5';
+const CACHE_NAME = 'openfiber-shell-v6';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
+  '/favicon.svg',
   '/styles.css',
   '/manifest.webmanifest',
   '/js/app.js',
