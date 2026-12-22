@@ -1,0 +1,22 @@
+# Optional Phase 2 Enterprise Database: PostgreSQL 16 + PostGIS 3.4
+# Jalankan dengan: docker compose up -d
+# Skema tabel langsung ter-inisialisasi otomatis dari db/postgis_schema.sql
+# (bisa langsung dihubungkan dari QGIS Browser -> PostgreSQL -> New Connection)
+
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: openfiber-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: openfiber
+      POSTGRES_USER: openfiber
+      POSTGRES_PASSWORD: openfiber_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./db/postgis_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  postgis_data:

@@ -1,0 +1,13 @@
+[general]
+name=OpenFiber Designer Sync
+qgisMinimumVersion=3.22
+description=Sinkronisasi 2 arah (Pull & Push) jaringan FTTH antara QGIS Desktop dan OpenFiber Designer Web Studio.
+version=1.0.0
+author=OpenFiber Designer
+email=support@openfiber.local
+about=Tarik layer Nodes & Cables (OLT, ODC, ODP, Closure, Pole, Manhole, Feeder, Distribusi, Drop, Duct) dari OpenFiber Web Studio ke QGIS untuk drafting CAD presisi tinggi, lalu kirim balik revisinya ke Web Studio.
+category=Web
+tags=ftth,fiber,telecom,gis,openfiber,cad
+icon=
+experimental=False
+deprecated=False

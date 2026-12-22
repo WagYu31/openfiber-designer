@@ -1,0 +1,16 @@
+{
+  "name": "openfiber-designer",
+  "version": "2.0.0",
+  "description": "Web GIS & FTTH Fiber Optic Network Designer (Bentley OpenComms inspired, Vercel + PostGIS + QGIS hybrid)",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node tests/telecom-engine.test.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

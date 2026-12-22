@@ -1,0 +1,10 @@
+{
+  "name": "OpenFiber Designer — FTTH GIS & NOC Suite",
+  "short_name": "OpenFiber",
+  "description": "Web GIS desain jaringan FTTH, Auto-Design, NOC monitoring, Field Survey offline, dan integrasi QGIS.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e17",
+  "theme_color": "#0ea5e9",
+  "icons": []
+}
