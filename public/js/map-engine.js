@@ -5,7 +5,8 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const BASEMAP_URLS = {
-  dark: (z, x, y) => `https://${'abc'[(x + y) % 3]}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`,
+  // Use free OSM tiles styled with crisp CSS dark-map inversion so Dark mode never shows Carto API-key watermarks
+  dark: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
   osm: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
   satellite: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
   cad: null,
@@ -299,6 +300,7 @@ export class FtthMapEngine {
   }
 
   renderTiles() {
+    this.tileLayer.classList.toggle('is-dark-tiles', this.basemap === 'dark');
     const urlFn = BASEMAP_URLS[this.basemap];
     if (!urlFn) {
       this.tileLayer.innerHTML = '';
