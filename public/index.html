@@ -250,31 +250,76 @@
   </dialog>
 
   <!-- Native Modal: New Project -->
-  <dialog id="new-project-dialog" class="modal modal-sm no-print" closedby="any" aria-labelledby="new-proj-title">
+  <dialog id="new-project-dialog" class="modal modal-md no-print" closedby="any" aria-labelledby="new-proj-title">
     <div class="modal-header">
       <h2 id="new-proj-title">Buat Proyek FTTH Baru</h2>
       <button class="btn btn-sm btn-ghost modal-close" type="button" data-close-dialog="new-project-dialog" aria-label="Tutup">✕</button>
     </div>
     <form id="new-project-form" class="modal-body form-stack">
+      <div class="form-row-2">
+        <label class="field">
+          <span>Nama Proyek</span>
+          <input name="name" type="text" required placeholder="Contoh: FTTH Cluster Bintaro Sektor 7" />
+        </label>
+        <label class="field">
+          <span>Nomor Work Order (WO)</span>
+          <input name="workOrderCode" type="text" placeholder="WO-FTTH-2026-02" />
+        </label>
+      </div>
+
       <label class="field">
-        <span>Nama Proyek</span>
-        <input name="name" type="text" required placeholder="Contoh: FTTH Cluster Bintaro Sektor 7" />
+        <span>Cari Lokasi Bebas (Desa / Kecamatan / Kota / Jalan)</span>
+        <div style="display:flex;gap:6px;">
+          <input id="new-proj-loc-query" type="text" placeholder="Ketik nama tempat, mis. Bintaro, Cikarang, Pandeglang..." style="flex:1;" />
+          <button id="btn-new-proj-search" class="btn btn-sm btn-accent" type="button">Cari</button>
+        </div>
+        <div id="new-proj-loc-results" class="map-search-results" hidden></div>
       </label>
-      <label class="field">
-        <span>Nomor Work Order (WO)</span>
-        <input name="workOrderCode" type="text" placeholder="WO-FTTH-2026-02" />
-      </label>
-      <label class="field">
-        <span>Lokasi Awal Peta</span>
-        <select name="cityPreset">
-          <option value="106.8133,-6.2608">Jakarta Selatan (Kemang)</option>
-          <option value="107.6191,-6.9175">Bandung</option>
-          <option value="112.7521,-7.2575">Surabaya</option>
-          <option value="110.3695,-7.7956">Yogyakarta</option>
-          <option value="119.4327,-5.1477">Makassar</option>
-          <option value="98.6722,3.5952">Medan</option>
-        </select>
-      </label>
+
+      <div class="form-row-2">
+        <label class="field">
+          <span>Atau Pilih Kota Preset</span>
+          <select id="new-proj-preset" name="cityPreset">
+            <option value="106.8133,-6.2608">Jakarta Selatan (Kemang)</option>
+            <option value="106.6300,-6.1783">Tangerang / BSD / Bintaro</option>
+            <option value="106.1503,-6.1104">Serang / Banten</option>
+            <option value="106.9924,-6.2349">Bekasi / Cikarang</option>
+            <option value="106.7972,-6.5971">Bogor / Depok</option>
+            <option value="107.6191,-6.9175">Bandung</option>
+            <option value="110.4203,-6.9667">Semarang</option>
+            <option value="110.3695,-7.7956">Yogyakarta</option>
+            <option value="112.7521,-7.2575">Surabaya</option>
+            <option value="115.2126,-8.6705">Denpasar (Bali)</option>
+            <option value="98.6722,3.5952">Medan</option>
+            <option value="104.7754,-2.9761">Palembang</option>
+            <option value="104.0305,1.0456">Batam</option>
+            <option value="116.8529,-1.2379">Balikpapan</option>
+            <option value="119.4327,-5.1477">Makassar</option>
+            <option value="124.8421,1.4748">Manado</option>
+            <option value="140.7181,-2.5916">Jayapura</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>Shortcut Posisi</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-new-proj-mapcenter" class="btn btn-sm" type="button" style="flex:1;">Ambil Peta Ini</button>
+            <button id="btn-new-proj-gps" class="btn btn-sm" type="button">📍 GPS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <label class="field">
+          <span>Latitude (bisa tempel dari Google Maps)</span>
+          <input id="new-proj-lat" name="lat" type="text" required value="-6.260800" placeholder="-6.260800" />
+        </label>
+        <label class="field">
+          <span>Longitude</span>
+          <input id="new-proj-lng" name="lng" type="text" required value="106.813300" placeholder="106.813300" />
+        </label>
+      </div>
+      <span id="new-proj-loc-status" class="muted">Tip: Anda juga bisa menempel langsung koordinat "Lat, Lng" dari Google Maps ke kolom Latitude.</span>
+
       <div class="form-actions">
         <button class="btn btn-ghost" type="button" data-close-dialog="new-project-dialog">Batal</button>
         <button class="btn btn-accent" type="submit">Buat Proyek</button>

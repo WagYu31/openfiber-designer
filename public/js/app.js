@@ -1207,10 +1207,111 @@ function bindStaticControls() {
     });
   });
 
+  // New Project Modal: custom location search, Google Maps Lat,Lng paste, preset sync, map center & GPS
+  const npPreset = document.getElementById('new-proj-preset');
+  const npLat = document.getElementById('new-proj-lat');
+  const npLng = document.getElementById('new-proj-lng');
+  const npQuery = document.getElementById('new-proj-loc-query');
+  const npResults = document.getElementById('new-proj-loc-results');
+  const npStatus = document.getElementById('new-proj-loc-status');
+
+  npPreset.addEventListener('change', () => {
+    const [pLng, pLat] = npPreset.value.split(',').map(Number);
+    npLat.value = pLat.toFixed(6);
+    npLng.value = pLng.toFixed(6);
+    npStatus.textContent = `Koordinat disetel ke ${npPreset.options[npPreset.selectedIndex].text}.`;
+  });
+
+  // Auto-split when user pastes "lat, lng" directly from Google Maps into Latitude box
+  npLat.addEventListener('input', () => {
+    const m = npLat.value.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if (m) {
+      npLat.value = m[1];
+      npLng.value = m[2];
+      npStatus.textContent = `Koordinat Google Maps terdeteksi: Lat ${m[1]}, Lng ${m[2]}.`;
+    }
+  });
+
+  document.getElementById('btn-new-proj-mapcenter').addEventListener('click', () => {
+    npLat.value = map.center[1].toFixed(6);
+    npLng.value = map.center[0].toFixed(6);
+    npStatus.textContent = `Menggunakan posisi tengah peta saat ini (${npLat.value}, ${npLng.value}).`;
+  });
+
+  document.getElementById('btn-new-proj-gps').addEventListener('click', () => {
+    if (!navigator.geolocation) { npStatus.textContent = 'Browser tidak mendukung GPS.'; return; }
+    npStatus.textContent = 'Mengambil koordinat GPS...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        npLat.value = pos.coords.latitude.toFixed(6);
+        npLng.value = pos.coords.longitude.toFixed(6);
+        npStatus.textContent = `GPS ditemukan: ${npLat.value}, ${npLng.value}.`;
+      },
+      (err) => { npStatus.textContent = `Gagal ambil GPS: ${err.message}`; },
+      { enableHighAccuracy: true, timeout: 6000 },
+    );
+  });
+
+  const runNewProjectLocationSearch = async () => {
+    const q = npQuery.value.trim();
+    if (!q) return;
+    // Allow direct "lat, lng" search too
+    const cm = q.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+    if (cm) {
+      npLat.value = cm[1];
+      npLng.value = cm[2];
+      npResults.hidden = true;
+      npStatus.textContent = `Koordinat disetel ke Lat ${cm[1]}, Lng ${cm[2]}.`;
+      return;
+    }
+    npStatus.textContent = `Mencari "${q}"...`;
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`);
+      const places = await res.json();
+      if (!places.length) {
+        npResults.hidden = true;
+        npStatus.textContent = `Lokasi "${q}" tidak ditemukan. Coba tambah nama kota/kabupaten atau tempel koordinat Google Maps.`;
+        return;
+      }
+      npResults.innerHTML = '';
+      for (const pl of places) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'search-hit';
+        btn.innerHTML = `<strong>${esc(pl.display_name.split(',')[0])}</strong><span class="muted">${esc(pl.display_name)}</span>`;
+        btn.addEventListener('click', () => {
+          npLat.value = Number(pl.lat).toFixed(6);
+          npLng.value = Number(pl.lon).toFixed(6);
+          npQuery.value = pl.display_name.split(',').slice(0, 2).join(',');
+          npResults.hidden = true;
+          npStatus.textContent = `Lokasi dipilih: ${pl.display_name.split(',').slice(0, 2).join(',')} (${npLat.value}, ${npLng.value}).`;
+        });
+        npResults.append(btn);
+      }
+      npResults.hidden = false;
+      npStatus.textContent = `Ditemukan ${places.length} lokasi — klik salah satu hasil di atas.`;
+    } catch {
+      npStatus.textContent = 'Pencarian online gagal (offline). Gunakan preset kota atau ketik koordinat Lat, Lng manual.';
+    }
+  };
+
+  document.getElementById('btn-new-proj-search').addEventListener('click', runNewProjectLocationSearch);
+  npQuery.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runNewProjectLocationSearch();
+    }
+  });
+
   el.newProjForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    const [lng, lat] = String(fd.get('cityPreset')).split(',').map(Number);
+    const lat = Number(String(fd.get('lat')).replace(',', '.'));
+    const lng = Number(String(fd.get('lng')).replace(',', '.'));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      npStatus.textContent = 'Koordinat Latitude/Longitude tidak valid.';
+      return;
+    }
     const created = await api('/api/projects', {
       method: 'POST',
       body: JSON.stringify({
@@ -1223,7 +1324,7 @@ function bindStaticControls() {
             code: 'OLT-01',
             name: 'POP Utama',
             status: 'PLANNING',
-            coord: [lng, lat],
+            coord: [round6(lng), round6(lat)],
             props: defaultNodeProps('OLT'),
             photos: [],
             notes: 'Titik awal desain jaringan.',
@@ -1233,6 +1334,7 @@ function bindStaticControls() {
     });
     el.newProjDialog.close();
     el.newProjForm.reset();
+    npResults.hidden = true;
     await loadProjectList();
     await loadProject(created.id);
   });
